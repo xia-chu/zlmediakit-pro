@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14  # Apple Silicon macOS Runner
+    runs-on: macos-latest  # Apple Silicon macOS Runner
     permissions:
       contents: read
       packages: write
