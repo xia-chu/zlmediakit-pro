@@ -74,13 +74,11 @@ jobs:
           path: 3rdpart/yolov8_trt
 
       - name: 下载onnxruntime源码
-        uses: actions/checkout@v2
-        with:
-          repository: microsoft/onnxruntime
-          fetch-depth: 1
-          ref: v1.23.2
-          path: 3rdpart/onnxruntime
-          submodules: recursive
+        run: |
+          rm -rf 3rdpart/onnxruntime
+          git clone --depth 1 --branch v1.23.2 https://gitee.com/mirrors/onnx-runtime.git 3rdpart/onnxruntime
+          cd 3rdpart/onnxruntime
+          git submodule update --init --recursive
 
       - name: 下载vcpkg
         uses: actions/checkout@v2

@@ -108,6 +108,9 @@ jobs:
 
       - name: 配置 vcpkg
         uses: lukka/run-vcpkg@v7
+        env:
+          # onnxruntime 的 GitHub 仓库已下线，使用本地 overlay port 从 Gitee 镜像构建
+          VCPKG_OVERLAY_PORTS: '${{ github.workspace }}/vcpkg-overlay-ports'
         with:
           vcpkgDirectory: '${{github.workspace}}/vcpkg'
           vcpkgTriplet: x64-windows-release

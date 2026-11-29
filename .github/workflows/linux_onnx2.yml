@@ -70,12 +70,9 @@ jobs:
           path: 3rdpart/yolov8_trt
 
       - name: 下载onnxruntime源码
-        uses: actions/checkout@v2
-        with:
-          repository: microsoft/onnxruntime
-          fetch-depth: 1
-          ref: v1.22.1
-          path: 3rdpart/onnxruntime
+        run: |
+          rm -rf 3rdpart/onnxruntime
+          git clone --depth 1 --branch v1.22.1 https://gitee.com/mirrors/onnx-runtime.git 3rdpart/onnxruntime
 
       - name: 下载stdcpp
         uses: actions/checkout@v2
