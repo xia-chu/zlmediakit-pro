@@ -10,7 +10,9 @@ endif()
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://gitee.com/mirrors/onnx-runtime.git
-    REF "v${VERSION}"
+    # vcpkg_from_git 要求 REF 是 commit SHA，FETCH_REF 才用 tag 拉取
+    REF a83fc4d58cb48eb68890dd689f94f28288cf2278
+    FETCH_REF v1.23.2
     PATCHES
         fix-cmake.patch # .framework install, external library workarounds(abseil-cpp, eigen3)
         fix-cmake-cuda.patch
