@@ -9,10 +9,6 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: read
-      packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
-      id-token: write
 
     steps:
       - name: 打印issue评论信息
@@ -52,20 +48,22 @@ jobs:
           done
 
       - name: 下载源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/zlmediakit-promax
           fetch-depth: 1
           ref: ${{ env.BRANCH }}
           token: ${{ secrets.ACCESS_TOKEN }}
           path: .
+          persist-credentials: false
 
       - name: 下载stdcpp
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/zlmediakit-pro
           fetch-depth: 1
           path: 3rdpart/stdcpp
+          persist-credentials: false
 
       - name: 获取git hash
         run: |
@@ -75,60 +73,66 @@ jobs:
         run: mv -f .gitmodules_github .gitmodules && git submodule sync && git submodule update --init
 
       - name: 下载 svac
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/fuck_svac
           fetch-depth: 1
           ref: master
           path: 3rdpart/fuck_svac
           token: ${{ secrets.ACCESS_TOKEN }}
+          persist-credentials: false
 
       - name: 下载 ffmpeg
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/FFmpeg-svac
           fetch-depth: 1
           ref: release/6.1
           path: 3rdpart/ffmpeg
           token: ${{ secrets.ACCESS_TOKEN }}
+          persist-credentials: false
 
       - name: 下载 libg7221c
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/g7221
           fetch-depth: 1
           ref: master
           path: 3rdpart/g7221c
           token: ${{ secrets.ACCESS_TOKEN }}
+          persist-credentials: false
 
       - name: 下载nasm
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: netwide-assembler/nasm
           fetch-depth: 1
           ref: nasm-2.16
           path: 3rdpart/nasm
+          persist-credentials: false
 
       - name: 下载git
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: git/git
           fetch-depth: 1
           ref: v2.7.5
           path: 3rdpart/git
           submodules: recursive
+          persist-credentials: false
 
       - name: 下载vcpkg
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: microsoft/vcpkg
           fetch-depth: 1
           ref: b27f6bfad367d64f8f0f3296351c5d246e182bb4
           path: 3rdpart/vcpkg
           submodules: recursive
+          persist-credentials: false
 
       - name: 缓存 vcpkg installed
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: 3rdpart/vcpkg/installed
           # Bump version (v1 → v2 ...) when vcpkg install arguments change to force cache refresh.
@@ -349,7 +353,7 @@ jobs:
 
       - name: 打包ffbuild
         id: upload_ffbuild
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.workflow }}_${{ env.TAG }}_${{ env.DATE }}_ffbuild
           path: 3rdpart/ffmpeg/ffbuild/config.log
@@ -358,7 +362,7 @@ jobs:
 
       - name: 打包二进制
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.workflow }}_${{ env.TAG }}_${{ env.DATE }}
           path: release.tar.gz
@@ -366,7 +370,7 @@ jobs:
           retention-days: 90
 
       - name: issue评论
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
           script: |

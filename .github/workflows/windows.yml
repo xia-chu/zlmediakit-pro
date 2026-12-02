@@ -9,10 +9,6 @@ jobs:
     runs-on: windows-2022
     permissions:
       contents: read
-      packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
-      id-token: write
 
     steps:
       - name: 打印issue评论信息
@@ -51,13 +47,14 @@ jobs:
           }
 
       - name: 下载源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/zlmediakit-promax
           fetch-depth: 1
           ref: ${{ env.BRANCH }}
           token: ${{ secrets.ACCESS_TOKEN }}
           path: .
+          persist-credentials: false
 
       - name: 获取git hash
         run: |
@@ -71,7 +68,7 @@ jobs:
           Remove-Item -Path api\tests\*.c -Force
 
       - name: 缓存 vcpkg installed
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: vcpkg/installed
           # Bump version (v1 → v2 ...) when vcpkgArguments change to force cache refresh.
@@ -81,7 +78,7 @@ jobs:
             vcpkg-Windows-x64-windows-release-e3ed41868d5034bc608eaaa58383cd6ecdbb5ffb-
 
       - name: 配置 vcpkg
-        uses: lukka/run-vcpkg@v7
+        uses: lukka/run-vcpkg@8a5116de2b552d6fc8894e9774aacaf2e5db4823 # v7
         with:
           vcpkgDirectory: '${{github.workspace}}/vcpkg'
           vcpkgTriplet: x64-windows-release
@@ -90,7 +87,7 @@ jobs:
           vcpkgArguments: 'openssl libsrtp[openssl] harfbuzz freetype fribidi fontconfig ffmpeg[ffmpeg,nonfree,x264,x265,opus,freetype,fribidi,fontconfig,drawtext,nvcodec,qsv,amf,aom,dav1d,opencl,opengl,openh264,vpx,vulkan] aws-crt-cpp aws-sdk-cpp[core,s3,transfer]'
 
       - name: 编译
-        uses: lukka/run-cmake@v3
+        uses: lukka/run-cmake@7ba4481660f0f04c86cfa5f1f24b90effc97bde1 # v3
         with:
           useVcpkgToolchainFile: true
           cmakeListsOrSettingsJson: CMakeListsTxtAdvanced
@@ -124,7 +121,7 @@ jobs:
 
       - name: 打包二进制
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.workflow }}_${{ env.TAG }}_${{ env.DATE }}
           path: release.zip
@@ -132,7 +129,7 @@ jobs:
           retention-days: 90
 
       - name: issue评论
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
           script: |

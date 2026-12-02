@@ -9,10 +9,6 @@ jobs:
     runs-on: windows-2022
     permissions:
       contents: read
-      packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
-      id-token: write
 
     steps:
       - name: 打印issue评论信息
@@ -51,30 +47,33 @@ jobs:
           }
 
       - name: 下载源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/zlmediakit-promax
           fetch-depth: 1
           ref: ${{ env.BRANCH }}
           token: ${{ secrets.ACCESS_TOKEN }}
           path: .
+          persist-credentials: false
 
       - name: 下载 onnxruntime vcpkg overlay port
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: ${{ github.repository }}
           ref: ${{ github.sha }}
           fetch-depth: 1
           path: vcpkg-overlay-ports-src
+          persist-credentials: false
 
       - name: 下载ai插件源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/yolov8_trt
           fetch-depth: 1
           ref: main
           token: ${{ secrets.ACCESS_TOKEN }}
           path: 3rdpart/yolov8_trt
+          persist-credentials: false
 
       - name: 获取git hash
         run: |
@@ -90,7 +89,7 @@ jobs:
           git submodule update --init
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
         with:
           python-version: 3.11
           architecture: x64
@@ -106,7 +105,7 @@ jobs:
         shell: pwsh
 
 #      - name: 缓存 vcpkg installed
-#        uses: actions/cache@v4
+#        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
 #        with:
 #          path: vcpkg/installed
 #          # Bump version (v1 → v2 ...) when vcpkgArguments change to force cache refresh.
@@ -115,7 +114,7 @@ jobs:
 #            vcpkg-Windows_onnx-x64-windows-release-9e4b7d2a61f8c35b0d4a7e91c2f6b8d5e3a1f709-
 
       - name: 配置 vcpkg
-        uses: lukka/run-vcpkg@v7
+        uses: lukka/run-vcpkg@8a5116de2b552d6fc8894e9774aacaf2e5db4823 # v7
         env:
           # onnxruntime 的 GitHub 仓库已下线，使用本地 overlay port 从 Gitee 镜像构建
           VCPKG_OVERLAY_PORTS: '${{ github.workspace }}/vcpkg-overlay-ports-src/vcpkg-overlay-ports'
@@ -127,7 +126,7 @@ jobs:
           vcpkgArguments: 'pkgconf eigen3 openssl libsrtp[openssl] harfbuzz freetype fribidi fontconfig ffmpeg[ffmpeg,nonfree,x264,x265,opus,freetype,fribidi,fontconfig,drawtext,nvcodec,qsv,amf,aom,dav1d,opencl,opengl,openh264,vpx,vulkan] aws-crt-cpp aws-sdk-cpp[core,s3,transfer] opencv4[contrib,core,dnn,freetype] onnxruntime'
 
       - name: 编译
-        uses: lukka/run-cmake@v3
+        uses: lukka/run-cmake@7ba4481660f0f04c86cfa5f1f24b90effc97bde1 # v3
         with:
           useVcpkgToolchainFile: true
           cmakeBuildType: Release
@@ -173,7 +172,7 @@ jobs:
 
       - name: 打包二进制
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.workflow }}_${{ env.TAG }}_${{ env.DATE }}
           path: release.zip
@@ -181,7 +180,7 @@ jobs:
           retention-days: 90
 
       - name: issue评论
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
           script: |

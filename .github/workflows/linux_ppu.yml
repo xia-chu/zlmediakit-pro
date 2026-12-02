@@ -13,10 +13,6 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: read
-      packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
-      id-token: write
 
     steps:
       - name: 打印issue评论信息
@@ -56,22 +52,24 @@ jobs:
           done
 
       - name: 下载源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/zlmediakit-promax
           fetch-depth: 1
           ref: ${{ env.BRANCH }}
           token: ${{ secrets.ACCESS_TOKEN }}
           path: .
+          persist-credentials: false
 
       - name: 下载ai插件源码
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: xia-chu/yolov8_trt
           fetch-depth: 1
           ref: main
           token: ${{ secrets.ACCESS_TOKEN }}
           path: 3rdpart/yolov8_trt
+          persist-credentials: false
 
       - name: 下载onnxruntime源码
         run: |
@@ -81,7 +79,7 @@ jobs:
           git submodule update --init --recursive
 
       - name: 下载vcpkg
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           repository: microsoft/vcpkg
           fetch-depth: 1
@@ -90,9 +88,10 @@ jobs:
           ref: 2026.07.29
           path: 3rdpart/vcpkg
           submodules: recursive
+          persist-credentials: false
 
       - name: 缓存 vcpkg installed
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: 3rdpart/vcpkg/installed
           # Bump version (v1 → v2 ...) when vcpkg install arguments change to force cache refresh.
@@ -101,7 +100,7 @@ jobs:
             vcpkg-LinuxPPU-2026.07.29-
 
       - name: 缓存 onnxruntime(cuda) 编译产物
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           # 容器内固定挂载到 /root/git, cmake 缓存中的绝对路径可复用
           path: 3rdpart/onnxruntime/build
@@ -125,7 +124,7 @@ jobs:
           git submodule update --init
 
       - name: Log into registry ${{ env.REGISTRY }}
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ env.USER_NAME }}
@@ -275,7 +274,7 @@ jobs:
 
       - name: 打包二进制
         id: upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ github.workflow }}_${{ env.TAG }}_${{ env.DATE }}
           path: release.tar.gz
@@ -283,7 +282,7 @@ jobs:
           retention-days: 90
 
       - name: issue评论
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ secrets.ACCESS_TOKEN }}
           script: |
