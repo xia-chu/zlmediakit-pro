@@ -114,6 +114,14 @@ jobs:
           username: zlmediakit
           password: ${{ secrets.DOCKER_IO_SECRET }}
 
+      # 基础镜像 zlmediakit/zlm_dev:ppu 为私有仓库, 需先登录 docker.io 才能拉取
+      - name: Log into docker.io
+        uses: docker/login-action@v3
+        with:
+          registry: docker.io
+          username: zlmediakit
+          password: ${{ secrets.DOCKER_IO_SECRET }}
+
       - name: Log into registry ${{ env.REGISTRY }}
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
